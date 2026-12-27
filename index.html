@@ -6,11 +6,11 @@
 #target{max-width:48%;white-space:normal;overflow-wrap:anywhere;font-size:20px}#target svg{max-width:100%}#target span{display:block}
 body{background:#f8f6ff;color:#29204b}header,article,dialog,select,input,button{background:white;color:#30234e;border-color:#e3dbf6}header{border-color:#e3dbf6}em,#target mark{color:#7343d8}article,dialog{box-shadow:0 7px 22px #4525800d}footer,p,#status{color:#655986}.play,article+article .play,form button{background:#7041dc;color:white;box-shadow:0 4px #5128ac}textarea{background:#f6f3ff;color:#29204b}#review div{border-color:#eee9fa}#target{color:white;max-width:65%}#target mark{background:#78ffcc;border-radius:4px;color:#07352a;text-shadow:none}#arena{background-color:#101a44}#game{max-width:850px;margin:auto}#target span{font-size:clamp(16px,3vw,24px)}#arena:after{content:"▲";position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);font-size:34px;color:#fff;text-shadow:0 0 12px cyan}
 </style><link rel="stylesheet" href="flight.css?v=cabd98479d">
-<header><nav><div><em>ϟ</em> Word<em>Blast</em></div><button id="book">▤　Sổ từ vựng</button></nav></header>
+<link rel="stylesheet" href="arcade.css?v=c908103ac0"><header><nav><div><em>ϟ</em> Word<em>Blast</em></div><button id="book">▤　Sổ từ vựng</button></nav></header>
 <main>
-<section id="home"><h1>Chọn trò chơi</h1><p>Luyện từ vựng tiếng Anh qua từng phát bắn.</p>
+<section id="home"><span class="eyebrow">●　PHÒNG LUYỆN　 /　 60 UNIT</span><h1>Chọn thử thách<span>.</span></h1><p>600 mục từ · 30 chủ đề · 10 từ mỗi lượt</p>
 <div class="settings"><select id="level" aria-label="Trình độ"></select><select id="deck" aria-label="Bộ từ"></select><select id="unit" aria-label="Unit"></select><select id="practice" aria-label="Cách học"><option value="auto">Theo trò chơi</option><option value="type">Gõ theo từ</option><option value="translate">Dịch Việt → Anh</option></select><select id="speed" aria-label="Tốc độ"><option value="30">Dễ · 30 giây</option><option value="9">Vừa · 9 giây</option><option value="5">Khó · 5 giây</option></select></div>
-<div class="grid"></div><footer id="stats"></footer></section>
+<div class="grid"></div><footer id="stats"></footer><div class="credit">Từ vựng bổ sung chọn từ <a href="https://github.com/dariusk/corpora" target="_blank" rel="noopener">Corpora ↗</a> · Phân cấp A1–C1 tham khảo</div></section>
 <section id="game" hidden>
 <canvas id="sky"></canvas>
 <div id="hud"><strong id="name"></strong><b id="health"></b><span id="rate"></span>
@@ -21,4 +21,4 @@ body{background:#f8f6ff;color:#29204b}header,article,dialog,select,input,button{
 <input id="keys" aria-label="Gõ tiếng Anh" autocomplete="off" autocapitalize="off" spellcheck="false">
 <div id="break" hidden><h2>Tạm dừng</h2><p>↑ Nghe từ · Esc Tiếp tục</p><button class="play" id="resume">▶ Tiếp tục</button></div>
 </section><dialog><div class="row"><h2 id="title"></h2><button id="close">✕</button></div><div id="review"></div><div id="edit"><p>Thêm từ riêng, mỗi dòng một cặp Anh = Việt.</p><textarea placeholder="ocean = đại dương"></textarea><p id="error"></p><button class="play" id="save">Lưu bộ từ riêng</button></div><button class="play" id="advance">Unit tiếp theo →</button><button class="play" id="again">Chơi lại</button></dialog>
-</main><script src="art.js?v=40762a3b1c"></script><script src="world.js?v=2f68d85aea"></script><script src="effects.js?v=6381d3a940"></script><script src="courses.js?v=9275e24010"></script><script src="game.js?v=8a9fed8b83"></script></html>
+</main><script src="art.js?v=22b6a39a60"></script><script src="world.js?v=35c516ba32"></script><script src="effects.js?v=ac0fd3a4c3"></script><script src="courses.js?v=16b9f18e20"></script><script src="game.js?v=25357fa454"></script></html>

@@ -16,3 +16,16 @@ function scene(space,cover=false){
  ${space?`<circle cx="492" cy="92" r="54" fill="#bd8bff"/><path d="M439 82Q486 123 541 70Q564 130 493 146Q440 140 439 82" fill="#8160cf"/><ellipse cx="492" cy="97" rx="90" ry="12" transform="rotate(-23 492 97)" stroke="#ffc5fe" stroke-width="5" fill="none"/><path fill="#372468" d="M0 248Q147 185 312 280H0Z"/>`:`<path fill="#fff" opacity=".13" d="M90 0H200L0 253ZM240 0H285L117 280ZM348 0H504L330 280H269Z"/><path fill="#072759" d="M0 135Q60 255 178 252L237 280H0ZM600 164L537 216L470 229L411 280H600Z"/>${[20,42,70,523,555,580].map((x,i)=>`<path stroke="#1398aa" stroke-width="11" fill="none" d="M${x} 280q35 -48 0 -70t8 -${23+i*7}"/>`).join('')}`}
  ${cover?`<g transform="translate(105 19) scale(1.35)">${sprites[space]}</g>`:''}</svg>`
 }
+function poster(i){
+ const tint=i?'#ff906a':'#55f3c5',ink='#091b28'
+ const stars=Array.from({length:75},(_,n)=>`<circle cx="${n*231%598}" cy="${n*n*31%258}" r="${1+n%3}" fill="${tint}" opacity=".48"/>`).join('')
+ const grid=Array.from({length:18},(_,n)=>`<path d="M300 122L${n*100-550} 280M0 ${130+n*n*.7}h600" stroke="${tint}" opacity=".22"/>`).join('')
+ return `<svg class="art" viewBox="0 0 600 280" preserveAspectRatio="xMidYMid slice">
+ <defs><linearGradient id="p${i}" x2="0" y2="1"><stop stop-color="${i?'#3c1c40':'#08364a'}"/><stop offset="1" stop-color="#08141e"/></linearGradient></defs>
+ <path fill="url(#p${i})" d="M0 0h600v280H0z"/>${stars}${grid}
+ <g fill="none" stroke="${tint}" opacity=".6"><circle cx="305" cy="133" r="105" stroke-dasharray="2 8" stroke-width="5"/><circle cx="305" cy="133" r="121" stroke-dasharray="86 14 20 12"/></g>
+ <circle cx="305" cy="133" r="91" fill="${tint}"/>
+ <path fill="${ink}" opacity=".46" d="M215 159h180v5H215zm7 15h166v8H222zm14 16h138v12H236zm20 18h98v14h-98z"/>
+ ${i?`<g transform="translate(97 20) scale(1.37)">${sprites[1]}</g><g transform="translate(433 144) scale(.44)">${sprites[1]}</g>`:`<g transform="translate(107 22) rotate(-9 190 110) scale(1.23)">${shark().replace('<svg ','<svg width="320" height="169" ')}</g>`}
+ <g fill="${tint}" font-family="monospace" font-weight="bold"><text x="24" y="38" font-size="18">[ 0${i+1} ]</text><text x="576" text-anchor="end" y="256" font-size="16" letter-spacing="3">${i?'ORBIT':'SONAR'}</text></g></svg>`
+}

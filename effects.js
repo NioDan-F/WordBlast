@@ -75,3 +75,22 @@ function feedback(t,ok){
  bubble.animate([{opacity:0,scale:.7},{opacity:1,scale:1,offset:.12},{opacity:1,offset:.85},{opacity:0}],{duration:1950,delay:ok?160:0,fill:'both'}).onfinish=()=>bubble.remove()
 }
 
+function errorTone(){
+ if(!window.AudioContext)return
+ try{
+ audioCtx??=new AudioContext()
+ if(audioCtx.state==='suspended')audioCtx.resume()
+ const start=audioCtx.currentTime
+ for(const [offset,hz] of [[0,225],[.095,142]]){
+ const t=start+offset,o=audioCtx.createOscillator(),g=audioCtx.createGain()
+ o.type='triangle'
+ o.frequency.setValueAtTime(hz,t)
+ o.frequency.exponentialRampToValueAtTime(hz*.78,t+.09)
+ g.gain.setValueAtTime(0,t)
+ g.gain.linearRampToValueAtTime(.22,t+.009)
+ g.gain.exponentialRampToValueAtTime(.001,t+.102)
+ o.connect(g).connect(audioCtx.destination)
+ o.start(t);o.stop(t+.105)
+ }
+ }catch{}
+}

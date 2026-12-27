@@ -69,17 +69,12 @@ function wrong(t){
  t.errors=(t.errors||0)+1
  if(mode&&translate&&t.errors>=5)render(t)
  if(muted)return
- if(window.speechSynthesis){
- speechSynthesis.cancel()
- const u=new SpeechSynthesisUtterance('Wrong')
- u.lang='en-US';u.rate=1.25;speechSynthesis.speak(u)
- }
- fx(false,true)
+ errorTone()
 }
 
 options()
 ;['Bắn cá mập','Bắn thiên thạch'].forEach((name,i)=>{
- $('.grid').insertAdjacentHTML('beforeend',`<article>${scene(i,true)}<div><h2>${name}</h2><p>${i?'Gõ đúng từ trước khi thiên thạch rơi.':'Gõ đúng từ để đẩy lùi cá mập.'}</p><div class="meter"></div><progress max="1"></progress><button class="play">▶　Chơi ngay</button></div></article>`)
+ $('.grid').insertAdjacentHTML('beforeend',`<article>${poster(i)}<div><h2>${name}</h2><p>${i?'Gõ đúng từ trước khi thiên thạch rơi.':'Gõ đúng từ để đẩy lùi cá mập.'}</p><div class="meter"></div><progress max="1"></progress><button class="play">▶　Chơi ngay</button></div></article>`)
  document.querySelectorAll('article button')[i].onclick=()=>play(i)
 })
 stats()
@@ -106,7 +101,7 @@ $('#save').onclick=()=>{
 
 const game=$('#game'),field=$('#field'),ship=$('#ship'),objects=$('#objects')
 let active=[],elapsed,due,total,completed,letters,muted=false,translate,noticeUntil,ending
-ship.innerHTML=cockpit
+
 function layout(){
  if(game.hidden)return
  game.style.height=(window.visualViewport?.height||innerHeight)+'px'
@@ -115,7 +110,7 @@ function layout(){
 window.addEventListener('resize',layout)
 window.visualViewport?.addEventListener('resize',layout)
 function play(i){
- modal.close();mode=i;hp=3;points=elapsed=due=letters=completed=noticeUntil=0
+ modal.close();mode=i;ship.innerHTML=craft(i);hp=3;points=elapsed=due=letters=completed=noticeUntil=0
  active=[];miss=[];paused=ending=false;current=null
  queue=unitWords().filter(pair=>!learned(i).includes(pair[0]))
  if(!queue.length)queue=unitWords()
@@ -246,6 +241,7 @@ function finish(){
  show('Unit '+(+unit.value+1)+' · '+count(mode)+'/'+unitWords().length+' từ đã học',miss,false)
 }
 $('#back').onclick=finish
+
 
 
 

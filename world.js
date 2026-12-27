@@ -92,3 +92,18 @@ function decorate(ctx,w,h,space){
  ctx.restore()
 }
 
+function craft(space){
+ return `<svg viewBox="0 0 160 126">
+ <g stroke="#061624" stroke-width="4" stroke-linejoin="round">
+ ${space?`<path fill="#ff775e" d="M54 44L9 87L3 110L63 96H97L157 110L151 87L106 44Z"/>
+ <path fill="#ece6d3" d="M80 4L51 54L40 110L120 110L109 54Z"/>
+ <path fill="#325575" d="M80 28L64 58L65 75L95 75L96 58Z"/>
+ <path fill="#ff9856" d="M65 89H95L102 117H58Z"/><path stroke="#8ffaff" d="M78 42L71 60M12 99L41 92M148 99L119 92"/>`:
+ `<path fill="#39cdac" d="M44 57L19 32H6L15 66L6 104H20L47 80Z"/>
+ <path fill="#167c82" d="M47 46L63 20H87L95 45M60 75L38 106H69L92 74"/>
+ <path fill="#d4f9e8" d="M24 63L59 38H111L147 55L154 74L119 85H50L24 74Z"/>
+ <path fill="#239b9f" d="M42 75H149L119 90H55Z"/>
+ <path fill="#0b415b" d="M90 41L103 65H145L135 51L110 41Z"/>
+ <path stroke="#6fffd7" d="M104 48L112 59M115 48L123 59M38 64H65"/><circle cx="78" cy="61" r="9" fill="#ffac4a"/>`}
+ </g></svg>`
+}
