@@ -27,15 +27,15 @@ function atmosphere(){
  objects.append(layer)
 }
 let audioCtx
-function fx(big){
+function fx(big,bad=false){
  if(muted||!window.AudioContext)return
  try{
  audioCtx??=new AudioContext()
  const a=audioCtx,o=a.createOscillator(),g=a.createGain(),s=a.currentTime,d=big?.32:.115
- o.type=big?'triangle':'sine'
- o.frequency.setValueAtTime(big?186:920,s)
- o.frequency.exponentialRampToValueAtTime(big?34:245,s+d)
- g.gain.setValueAtTime(big?.13:.047,s);g.gain.exponentialRampToValueAtTime(.0001,s+d)
+ o.type=bad?'triangle':big?'triangle':'sine'
+ o.frequency.setValueAtTime(bad?170:big?186:920,s)
+ o.frequency.exponentialRampToValueAtTime(bad?85:big?34:245,s+d)
+ g.gain.setValueAtTime(bad?.19:big?.25:.17,s);g.gain.exponentialRampToValueAtTime(.0001,s+d)
  o.connect(g).connect(a.destination);o.start();o.stop(s+d)
  }catch{}
 }
@@ -67,7 +67,7 @@ function fire(t,last){
 function feedback(t,ok){
  const bubble=document.createElement('div')
  bubble.className='gloss'+(ok?'':' missed')
- bubble.textContent=(ok?'+5 XP  ':'−1 ♥  ')+t.pair[0]+' · '+t.pair[1]
+ bubble.textContent=t.pair[1]
  objects.append(bubble)
  const w=bubble.offsetWidth/2,h=bubble.offsetHeight
  bubble.style.left=Math.min(field.clientWidth-w-4,Math.max(w+4,t.x))+'px'
