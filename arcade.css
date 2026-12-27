@@ -52,3 +52,6 @@ header{color:#f6fbfa}
 summary{cursor:pointer;font-weight:600;font-size:14px}
 details[open] select{margin:10px 5px 0 0}
 @media(max-width:650px){#level{min-width:0;flex:1}.settings details{width:100%}#manual select{flex:1;min-width:138px}.meter{font-size:12px}}
+#meteorReview{background:var(--orange);color:#081d29}
+#again{background:transparent;color:var(--mint);border:1px solid var(--edge);box-shadow:none}
+#again,#advance{margin-top:12px}

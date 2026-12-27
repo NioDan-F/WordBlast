@@ -118,15 +118,26 @@ options()
 })
 stats()
 function show(title,words,edit){
- $('#advance').hidden=edit||count(mode)!==unitWords().length||!canAdvance()
+ const complete=!edit&&count(mode)===unitWords().length
+ $('#meteorReview').hidden=edit||mode!==0||(!complete&&!ending)
+ $('#meteorReview').textContent='Bắn thiên thạch · Unit '+(+unit.value+1)
+ $('#advance').hidden=edit||(!complete&&!ending)||!canAdvance()
+ $('#advance').textContent=paired?'Unit tiếp theo · Cá mập →':'Unit tiếp theo →'
  $('#again').textContent=count(mode)===unitWords().length?'Ôn lại':count(mode)?'Học tiếp':'Chơi lại'
  $('#title').textContent=title;$('#edit').hidden=!edit;$('#again').hidden=edit
  $('#review').textContent=edit?deck.value:words.length?'Ôn lại các từ sau':'Bạn chưa bỏ lỡ từ nào.'
  for(const pair of words){const row=document.createElement('div');row.textContent=pair.join(' = ');$('#review').append(row)}
  modal.showModal()
 }
-$('#advance').onclick=()=>{if(automatic.checked)return startLesson(mode);if(unit.selectedIndex===unit.length-1){deck.selectedIndex++;units()}else{unit.selectedIndex++;stats()}play(mode)}
-$('#again').onclick=()=>play(mode)
+$('#meteorReview').onclick=()=>play(1,true,true)
+$('#advance').onclick=()=>{
+ if(!canAdvance())return
+ const nextMode=paired?0:mode
+ if(unit.selectedIndex===unit.length-1){deck.selectedIndex++;units()}
+ else{unit.selectedIndex++;stats()}
+ play(nextMode)
+}
+$('#again').onclick=()=>play(mode,count(mode)===unitWords().length,paired)
 $('#close').onclick=()=>modal.close()
 $('#book').onclick=()=>{
  if(automatic.checked){const [k,n]=findLesson(mode??0);deck.value=k;units(n)}
@@ -149,14 +160,16 @@ function layout(){
 }
 window.addEventListener('resize',layout)
 window.visualViewport?.addEventListener('resize',layout)
-function play(i){
+let paired=false
+function play(i,full=false,followUp=false){
+ paired=followUp
  modal.close();mode=i;ship.innerHTML=craft(i);hp=3;points=elapsed=due=letters=completed=noticeUntil=0
  active=[];miss=[];paused=ending=false;current=null
- queue=unitWords().filter(pair=>!learned(i).includes(pair[0]))
+ queue=full?unitWords():unitWords().filter(pair=>!learned(i).includes(pair[0]))
  if(!queue.length)queue=unitWords()
  for(let n=queue.length-1;n>0;n--){let j=Math.floor(Math.random()*(n+1));[queue[n],queue[j]]=[queue[j],queue[n]]}
  queue=queue.slice(0,10);total=queue.length
- translate=$('#practice').value==='auto'?!!mode:$('#practice').value==='translate'
+ translate=paired||($('#practice').value==='auto'?!!mode:$('#practice').value==='translate')
  objects.replaceChildren();atmosphere();game.hidden=false;game.classList.toggle('space',!!mode)
  document.body.classList.add('flying');$('#break').hidden=true
  $('#name').textContent=(mode?'Thiên thạch':'Cá mập')+' · U'+(+unit.value+1)
