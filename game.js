@@ -17,47 +17,86 @@ for(const line of topics){
  ;(levels[level]??=[]).push(name)
 }
 const unit=$('#unit'),level=$('#level'),progress=read('progress',{})
-const unitWords=()=>sets[deck.value].slice(+unit.value*10,+unit.value*10+10)
-const key=(i,n=unit.value)=>JSON.stringify([deck.value,n+'',i,deck.value==='Từ riêng'?sets[deck.value].slice(n*10,n*10+10):null])
-const learned=(i,n)=>progress[key(i,n)]||[]
-const count=(i,n)=>learned(i,n).length
+const subjects=Object.keys(sets).filter(k=>k!=='Từ riêng')
+const groupOf=k=>Object.keys(levels).find(l=>levels[l].includes(k))
+const paths={
+ 'Oxford 3000':['A1','A2','B1','B2'],
+ 'Oxford 5000':['A1','A2','B1','B2','C1'],
+ 'Theo chủ đề':subjects
+}
+const automatic=$('#automatic')
+function bank(k=deck.value){
+ if(!level.value.startsWith('Oxford'))return sets[k]
+ return level.value==='Oxford 3000'?oxford['core'+k]:combined[k]
+}
+const combined={}
+for(const l of paths['Oxford 5000'])combined[l]=[...(oxford['core'+l]||[]),...(oxford['extra'+l]||[])]
+const unitWords=()=>bank().slice(+unit.value*10,+unit.value*10+10)
+const key=(i,n=unit.value,k=deck.value)=>JSON.stringify([level.value.startsWith('Oxford')?'ox.'+k:k,n+'',i,k==='Từ riêng'?sets[k].slice(n*10,n*10+10):null])
+const learned=(i,n,k)=>progress[key(i,n,k)]||[]
+const count=(i,n,k)=>learned(i,n,k).length
+const titleFor=k=>level.value==='Theo chủ đề'?groupOf(k)+' · '+k:k
+function findLesson(i){
+ if(!automatic.checked)return [deck.value,+unit.value]
+ for(const k of paths[level.value]){
+ const size=bank(k).length
+ for(let j=0;j<size/10;j++)if(count(i,j,k)<Math.min(10,size-10*j))return [k,j]
+ }
+ return [deck.value,+unit.value]
+}
 function options(){
- const last=read('last',[])
- if(sets['Từ riêng'].length)levels['Cá nhân']=['Từ riêng']
- else delete levels['Cá nhân']
- level.replaceChildren(...Object.keys(levels).map(k=>new Option(k,k)))
- if(levels[last[0]])level.value=last[0]
- changeLevel(last[1],last[2])
+ if(sets['Từ riêng'].length)paths['Cá nhân']=['Từ riêng']
+ else delete paths['Cá nhân']
+ level.replaceChildren(...Object.keys(paths).map(k=>new Option(k,k)))
+ const pref=read('route',[])
+ level.value=paths[pref[0]]?pref[0]:'Oxford 3000'
+ automatic.checked=pref[3]!==false
+ changeLevel(pref[1],pref[2])
 }
 function changeLevel(name,n){
- deck.replaceChildren(...levels[level.value].map(k=>new Option(k,k)))
- if(levels[level.value].includes(name))deck.value=name
+ const keys=paths[level.value]
+ deck.replaceChildren(...keys.map(k=>new Option(titleFor(k)+' · '+bank(k).length+' từ',k)))
+ if(keys.includes(name))deck.value=name
  units(n)
 }
 function units(n=0){
  unit.replaceChildren()
- for(let j=0;j<sets[deck.value].length/10;j++){
- const size=Math.min(10,sets[deck.value].length-j*10)
- unit.add(new Option('Unit '+(j+1)+' · '+size+' từ'+([0,1].every(i=>count(i,j)===size)?' ✓':''),j))
+ const len=bank().length
+ for(let j=0;j<len/10;j++){
+ const size=Math.min(10,len-j*10)
+ const done=[0,1].map(i=>count(i,j)===size)
+ unit.add(new Option('Unit '+(j+1)+' · '+size+' từ'+(done[0]?' ✓ Cá':'')+(done[1]?' ✓ Đá':''),j))
  }
- unit.value=String(n);stats()
+ unit.selectedIndex=Math.max(0,Math.min(+n||0,unit.length-1));stats()
 }
 function stats(){
- write('last',[level.value,deck.value,unit.value])
- const size=unitWords().length
+ write('route',[level.value,deck.value,unit.value,automatic.checked])
+ $('#manual').hidden=automatic.checked
  document.querySelectorAll('article').forEach((card,i)=>{
- const num=count(i)
- card.querySelector('.meter').textContent='Unit '+(+unit.value+1)+'　·　'+num+'/'+size+' từ đã học'
+ const [k,j]=findLesson(i),size=Math.min(10,bank(k).length-j*10),num=count(i,j,k)
+ card.querySelector('.meter').textContent=titleFor(k)+' · Unit '+(j+1)+' · '+num+'/'+size+' từ'
  card.querySelector('progress').value=num/size
  card.querySelector('button').textContent=num===size?'↻　Ôn lại':num?'▶　Học tiếp':'▶　Chơi ngay'
  })
- let sum=0
- for(let j=0;j<sets[deck.value].length/10;j++)sum+=count(0,j)+count(1,j)
- $('#stats').textContent=deck.value+' · '+sum+'/'+sets[deck.value].length*2+' lượt từ ở hai trò · Lưu trên trình duyệt này'
+ let size=0,sum=0
+ for(const k of paths[level.value]){
+ const len=bank(k).length;size+=len
+ for(let j=0;j<len/10;j++)sum+=count(0,j,k)+count(1,j,k)
+ }
+ $('#stats').textContent=level.value+' · '+sum+'/'+size*2+' lượt từ ở hai trò · Lưu trên trình duyệt này'
 }
-level.onchange=()=>changeLevel()
+level.onchange=()=>{automatic.checked=level.value.startsWith('Oxford');changeLevel()}
+automatic.onchange=stats
 deck.onchange=()=>units()
 unit.onchange=stats
+function startLesson(i){
+ const [k,n]=findLesson(i)
+ deck.value=k;units(n);play(i)
+}
+function canAdvance(){
+ return unit.selectedIndex<unit.length-1||deck.selectedIndex<deck.length-1
+}
+
 function record(t){
  const known=learned(mode)
  if(!known.includes(t.pair[0])){
@@ -75,28 +114,29 @@ function wrong(t){
 options()
 ;['Bắn cá mập','Bắn thiên thạch'].forEach((name,i)=>{
  $('.grid').insertAdjacentHTML('beforeend',`<article>${poster(i)}<div><h2>${name}</h2><p>${i?'Gõ đúng từ trước khi thiên thạch rơi.':'Gõ đúng từ để đẩy lùi cá mập.'}</p><div class="meter"></div><progress max="1"></progress><button class="play">▶　Chơi ngay</button></div></article>`)
- document.querySelectorAll('article button')[i].onclick=()=>play(i)
+ document.querySelectorAll('article button')[i].onclick=()=>startLesson(i)
 })
 stats()
 function show(title,words,edit){
- $('#advance').hidden=edit||count(mode)!==unitWords().length||unit.selectedIndex===unit.length-1
+ $('#advance').hidden=edit||count(mode)!==unitWords().length||!canAdvance()
  $('#again').textContent=count(mode)===unitWords().length?'Ôn lại':count(mode)?'Học tiếp':'Chơi lại'
  $('#title').textContent=title;$('#edit').hidden=!edit;$('#again').hidden=edit
  $('#review').textContent=edit?deck.value:words.length?'Ôn lại các từ sau':'Bạn chưa bỏ lỡ từ nào.'
  for(const pair of words){const row=document.createElement('div');row.textContent=pair.join(' = ');$('#review').append(row)}
  modal.showModal()
 }
-$('#advance').onclick=()=>{unit.selectedIndex++;stats();play(mode)}
+$('#advance').onclick=()=>{if(automatic.checked)return startLesson(mode);if(unit.selectedIndex===unit.length-1){deck.selectedIndex++;units()}else{unit.selectedIndex++;stats()}play(mode)}
 $('#again').onclick=()=>play(mode)
 $('#close').onclick=()=>modal.close()
 $('#book').onclick=()=>{
+ if(automatic.checked){const [k,n]=findLesson(mode??0);deck.value=k;units(n)}
  $('textarea').value=sets['Từ riêng'].map(p=>p.join(' = ')).join('\n')
- $('#error').textContent='';show('Sổ từ · Unit '+(+unit.value+1),unitWords(),true)
+ $('#error').textContent='';show('Sổ từ · '+deck.value+' · Unit '+(+unit.value+1),unitWords(),true)
 }
 $('#save').onclick=()=>{
  const rows=$('textarea').value.split(/\r?\n/).filter(x=>x.trim()).map(x=>x.split('=').map(v=>v.trim()))
  if(new Set(rows.map(r=>r[0].toLowerCase())).size!==rows.length)return $('#error').textContent='Mỗi từ tiếng Anh chỉ nên có một dòng.'; if(rows.some(r=>r.length!==2||!r[0]||!r[1]||r.some(s=>s.length>24)))return $('#error').textContent='Mỗi dòng cần một cặp Anh = Việt, tối đa 24 ký tự mỗi bên.'
- sets['Từ riêng']=rows;write('custom',rows);if(rows.length)write('last',['Cá nhân','Từ riêng','0']);options();modal.close()
+ sets['Từ riêng']=rows;write('custom',rows);if(rows.length)write('route',['Cá nhân','Từ riêng','0',false]);options();modal.close()
 }
 
 const game=$('#game'),field=$('#field'),ship=$('#ship'),objects=$('#objects')
