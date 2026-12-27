@@ -15,7 +15,7 @@ function options(){
 }
 options()
 ;['Bắn cá mập','Bắn thiên thạch'].forEach((name,i)=>{
- $('.grid').insertAdjacentHTML('beforeend',`<article>${scene(i,true)}<div><h2>${name}</h2><p>${i?'Điền chữ còn thiếu để phá thiên thạch.':'Dịch nghĩa tiếng Việt để chặn cá mập.'}</p><button class="play">▶　Chơi ngay</button></div></article>`)
+ $('.grid').insertAdjacentHTML('beforeend',`<article>${scene(i,true)}<div><h2>${name}</h2><p>${i?'Gõ đúng từ trước khi thiên thạch rơi.':'Gõ đúng từ để đẩy lùi cá mập.'}</p><button class="play">▶　Chơi ngay</button></div></article>`)
  document.querySelectorAll('article button')[i].onclick=()=>play(i)
 })
 function stats(){$('#stats').textContent='Kỷ lục　 •　 Cá mập '+best[0]+' điểm　 •　 Thiên thạch '+best[1]+' điểm'}
@@ -32,20 +32,19 @@ function play(i){
 }
 function next(){
  if(!queue.length||!hp)return finish()
- current=queue.pop();locked=false;input.disabled=false;input.value='';input.focus()
+ current=queue.pop();locked=false;input.disabled=false;input.value='';input.style.color='';input.focus()
  $('#pause').disabled=false;$('#beam').hidden=true
  $('#score').textContent='♥'.repeat(hp)+'　'+points+' điểm　•　Còn '+(queue.length+1)
  target.innerHTML='<svg viewBox="0 0 300 175">'+sprites[mode]+'</svg><span></span>'
- const hint=current[0].replace(/[a-z]/gi,(c,i)=>i%2===0?'_':c)
- target.lastChild.textContent=mode?hint:current[1]
- $('#status').textContent=mode?current[1]+' • Gõ đầy đủ từ tiếng Anh':'Gõ từ tiếng Anh rồi nhấn Enter'
+ target.lastChild.textContent=$('#practice').value==='type'?current[0]:current[1]
+ $('#status').textContent=current[1]+' • Gõ đúng để tự bắn'
  start=performance.now();tick()
 }
 function tick(){
  const t=(performance.now()-start)/($('#speed').value*1000)
  if(t>=1)return resolveShot(false)
- target.style.top=(mode?t:.45+.32*Math.sin(t*6))*Math.max(0,$('#arena').clientHeight-target.offsetHeight-12)+'px'
- target.style.left=(mode?50:25+50*t)+'%'
+ target.style.top=(mode?t*.86:.15+.68*t)*Math.max(0,$('#arena').clientHeight-target.offsetHeight-12)+'px'
+ target.style.left=(mode?50:34+32*t)+'%'
  frame=requestAnimationFrame(tick)
 }
 function resolveShot(ok){
@@ -54,7 +53,8 @@ function resolveShot(ok){
  points+=10
  const beam=$('#beam'),dx=target.offsetLeft-$('#arena').clientWidth/2,dy=$('#arena').clientHeight-target.offsetTop-40
  beam.hidden=false;beam.style.cssText='transform-origin:bottom;height:'+Math.hypot(dx,dy)+'px;transform:rotate('+Math.atan2(dx,dy)+'rad)'
- target.animate([{opacity:1},{opacity:0,scale:'1.45'}],400)
+ target.animate([{opacity:1},{opacity:0,transform:mode?'translateX(-50%) scale(1.6)':'translate(-140%,-60%) rotate(-20deg)'}],500)
+ if('speechSynthesis' in window){const voice=new SpeechSynthesisUtterance(current[0]);voice.lang='en-US';speechSynthesis.cancel();speechSynthesis.speak(voice)}
  }else{hp--;miss.push(current)}
  $('#status').textContent=(ok?'✓ Đúng! ':'Hết giờ! ')+current.join(' = ')
  timer=setTimeout(next,ok?600:1800)
@@ -93,4 +93,17 @@ $('#save').onclick=()=>{
  const rows=$('textarea').value.split(/\r?\n/).filter(x=>x.trim()).map(x=>x.split('=').map(v=>v.trim()))
  if(rows.some(r=>r.length!==2||!r[0]||!r[1]||r.some(s=>s.length>24)))return $('#error').textContent='Mỗi dòng cần một cặp Anh = Việt, tối đa 24 ký tự mỗi bên.'
  sets['Từ riêng']=rows;write('custom',rows);options();if(rows.length)deck.value='Từ riêng';modal.close()
+}
+
+input.oninput=()=>{
+ if(locked||paused)return
+ const value=input.value.trimStart().toLowerCase(),word=current[0]
+ const valid=word.toLowerCase().startsWith(value)
+ input.style.color=valid?'#30234e':'#c22249'
+ if($('#practice').value==='type'){
+ const mark=document.createElement('mark')
+ mark.textContent=valid?word.slice(0,value.length):''
+ target.lastChild.replaceChildren(mark,word.slice(mark.textContent.length))
+ }
+ if(value===word.toLowerCase())resolveShot(true)
 }
