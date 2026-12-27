@@ -43,4 +43,52 @@ function backdrop(space){
  ctx.strokeStyle=i%2?'#0c334b':'#207081';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(x,y);ctx.bezierCurveTo(x-20,y-a*.4,x+26,y-a*.7,x,y-a);ctx.stroke()
  }
  }
+ decorate(ctx,w,h,space)
 }
+function decorate(ctx,w,h,space){
+ const glow=(x,y,r,color)=>{
+ const g=ctx.createRadialGradient(x,y,0,x,y,r)
+ g.addColorStop(0,color);g.addColorStop(1,'transparent')
+ ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)
+ }
+ ctx.save()
+ ctx.globalCompositeOperation='screen'
+ if(space){
+ for(let i=0;i<32;i++){
+ const x=Math.random()*w,y=h*(.78-.62*x/w+Math.random()*.18)
+ glow(x,y,h*.26,i%2?'#ae38ff12':'#2f79ee13')
+ }
+ for(let i=0;i<50;i++){
+ const x=Math.random()*w,y=Math.random()*h*.84
+ glow(x,y,17,'#aeccff63')
+ ctx.fillStyle='#e8f4ffbb';ctx.fillRect(x-4,y,9,1);ctx.fillRect(x,y-5,1,11)
+ }
+ ctx.restore();ctx.save()
+ const r=Math.min(w,h)*.062
+ ctx.translate(w*.84,h*.265);ctx.rotate(-.31)
+ glow(0,0,r*2,'#cc68ff61')
+ const p=ctx.createRadialGradient(-r*.45,-r*.5,1,0,0,r)
+ p.addColorStop(0,'#ffceb8');p.addColorStop(.5,'#cf7be4');p.addColorStop(.93,'#513c9d');p.addColorStop(1,'#a679fc')
+ ctx.fillStyle=p;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill()
+ ctx.strokeStyle='#f4b5ffb0';ctx.lineWidth=r*.13;ctx.beginPath();ctx.ellipse(0,0,r*1.65,r*.27,0,-.92,Math.PI+.92);ctx.stroke()
+ }else{
+ glow(w*.46,0,h*.65,'#36ffe257')
+ for(let i=0;i<150;i++){
+ const x=Math.random()*w,y=Math.random()*h*.2
+ ctx.fillStyle='#c1fff914';ctx.beginPath();ctx.ellipse(x,y,w*.032,1.8,-.1,0,7);ctx.fill()
+ }
+ ctx.restore();ctx.save()
+ function branch(len,depth){
+ ctx.lineWidth=depth*1.9;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-len);ctx.stroke()
+ if(depth>1)for(const angle of [-.53,.43]){
+ ctx.save();ctx.translate(0,-len);ctx.rotate(angle+Math.random()*.37);branch(len*.71,depth-1);ctx.restore()
+ }
+ }
+ for(let i=0;i<16;i++){
+ ctx.save();ctx.translate((i%2?1-Math.random()*.25:Math.random()*.25)*w,h*(.95+Math.random()*.07))
+ ctx.strokeStyle=['#164568','#0c344c','#af5880','#208394'][i%4];branch(h*(.014+Math.random()*.042),5);ctx.restore()
+ }
+ }
+ ctx.restore()
+}
+

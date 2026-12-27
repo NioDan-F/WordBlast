@@ -55,7 +55,7 @@ function play(i){
  for(let n=queue.length-1;n>0;n--){let j=Math.floor(Math.random()*(n+1));[queue[n],queue[j]]=[queue[j],queue[n]]}
  queue=queue.slice(0,10);total=queue.length
  translate=$('#practice').value==='auto'?!!mode:$('#practice').value==='translate'
- objects.replaceChildren();game.hidden=false;game.classList.toggle('space',!!mode)
+ objects.replaceChildren();atmosphere();game.hidden=false;game.classList.toggle('space',!!mode)
  document.body.classList.add('flying');$('#break').hidden=true
  $('#name').textContent=mode?'Bắn thiên thạch':'Bắn cá mập'
  ship.style.left=mode?'50%':'11%';ship.style.top=mode?'92%':'50%'
@@ -82,11 +82,11 @@ function spawn(){
  const lane=free[Math.floor(Math.random()*free.length)]
  const el=document.createElement('button')
  el.className='enemy'
- el.innerHTML=(mode?'<i class="rock"></i>':'<svg viewBox="0 0 300 175">'+sprites[0]+'</svg>')+'<label></label>'
+ el.innerHTML=(mode?fireball():shark())+'<label></label>'
  const t={el,lane,pair:queue.pop(),n:0,born:elapsed}
  active.push(t);objects.append(el);render(t)
  el.onclick=()=>{if(!paused&&active.includes(t)){selectTarget(t);speak(t);input.focus()}}
- due=elapsed+Number($('#speed').value)*.32
+ due=elapsed+Number($('#speed').value)*.35
 }
 function speak(t){
  if(!t||muted||!window.speechSynthesis)return
@@ -110,7 +110,7 @@ function tick(now){
  const f=Math.min(1,(elapsed-t.born)/Number($('#speed').value))
  const a=t.el.offsetWidth/2,b=t.el.offsetHeight/2
  t.x=mode?Math.max(a,Math.min(w-a,w*t.lane)):w-a-f*(w-a-w*.14)
- t.y=mode?b+f*Math.max(0,h*.88-2*b):h*t.lane+Math.sin(elapsed*2+t.lane)*6
+ t.y=mode?b+(.6*f+.4*f*f)*Math.max(0,h*.88-2*b):h*t.lane+Math.sin(elapsed*1.65+t.lane*8)*Math.min(17,h*.035)
  t.el.style.left=t.x+'px';t.el.style.top=t.y+'px'
  if(f>=1)resolveTarget(t,false)
  }
@@ -122,25 +122,17 @@ function tick(now){
  if(elapsed>=noticeUntil)message((translate?'Dịch sang tiếng Anh':'Gõ từ trên mục tiêu')+' · ↑ Nghe từ · Esc Tạm dừng',0)
  if(!ending)frame=requestAnimationFrame(tick)
 }
-function particle(cls,x,y,dx,dy,time,delay=0){
- const dot=document.createElement('i');dot.className=cls
- dot.style.left=x+'px';dot.style.top=y+'px';objects.append(dot)
- dot.animate([{translate:'0 0'},{translate:dx+'px '+dy+'px',opacity:cls==='shot'?1:0}],{duration:time,delay,fill:'both'}).onfinish=()=>dot.remove()
-}
 function resolveTarget(t,ok){
  completed++;active=active.filter(v=>v!==t)
  if(current===t)current=null
  t.el.style.pointerEvents='none'
  if(ok){
  points+=5;speak(t)
- const x=ship.offsetLeft,y=ship.offsetTop
- particle('shot',x,y,t.x-x,t.y-y,190)
- for(let i=0;i<16;i++)particle('spark',t.x,t.y,Math.cos(i*2.4)*70,Math.sin(i*2.4)*70,440,180)
  }else{hp--;miss.push(t.pair);game.animate([{opacity:.55},{opacity:1}],260)}
- message((ok?'+5 XP　':'−1 ♥　')+t.pair.join(' = '),2)
- t.el.animate([{opacity:1},{opacity:0,translate:mode?'0 -30px':'70px 0',scale:mode?'1.35':'0.7'}],{duration:370,delay:ok?180:0,fill:'forwards'}).onfinish=()=>t.el.remove()
- if(!active.length)due=elapsed+.42;else due=Math.min(due,elapsed+.85)
- if(!hp||completed===total){ending=true;timer=setTimeout(finish,1100)}
+ noticeUntil=0;feedback(t,ok)
+ t.el.animate([{opacity:1},{opacity:0,translate:mode?'0 -20px':'18px 0',scale:mode?1.4:.82}],{duration:420,delay:ok?(mode?180:1050):350,fill:'forwards'}).onfinish=()=>t.el.remove()
+ if(!active.length)due=elapsed+.58;else due=Math.min(due,elapsed+1.3)
+ if(!hp||completed===total){ending=true;timer=setTimeout(finish,2170)}
 }
 function typeLetter(c){
  if(paused||ending||game.hidden||!active.length)return
@@ -152,7 +144,7 @@ function typeLetter(c){
  return
  }
  if(current!==t)selectTarget(t)
- t.n++;letters++;render(t)
+ t.n++;letters++;render(t);fire(t,t.n===t.pair[0].length)
  if(t.n===t.pair[0].length)resolveTarget(t,true)
 }
 document.addEventListener('keydown',e=>{
@@ -169,8 +161,8 @@ $('#sound').onclick=()=>{muted=!muted;$('#sound').textContent=muted?'×♫':'♫
 function togglePause(){
  if(ending||game.hidden)return
  paused=!paused;$('#break').hidden=!paused
- if(paused){cancelAnimationFrame(frame);input.blur()}
- else{input.focus();start=performance.now();tick(start)}
+ if(paused){cancelAnimationFrame(frame);input.blur();objects.getAnimations({subtree:true}).forEach(a=>a.pause())}
+ else{objects.getAnimations({subtree:true}).forEach(a=>a.play());input.focus();start=performance.now();tick(start)}
 }
 $('#pause').onclick=$('#resume').onclick=togglePause
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused)togglePause()})
@@ -180,5 +172,6 @@ function finish(){
  show(points+' XP · '+points/5+'/'+total+' từ đúng',miss,false)
 }
 $('#back').onclick=finish
+
 
 
