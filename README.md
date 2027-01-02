@@ -50,6 +50,7 @@ Sau đó mở `http://localhost:8000` trên trình duyệt.
 
 ## Nguồn dữ liệu & giấy phép
 
+- **Mã nguồn** ứng dụng được phát hành theo [MIT License](LICENSE).
 - Danh sách từ Oxford dựa trên bộ dữ liệu cộng đồng (MIT License — Denis Novikov / `voothi`) và từ điển Anh–Việt của Skypedia (dựa trên MinhQND Dictionary).
 - Một số chủ đề sử dụng dữ liệu từ [Corpora](https://github.com/dariusk/corpora).
 - Dữ liệu chuyển soạn trong `oxford.js` được chia sẻ theo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Xem thêm [SOURCES.md](SOURCES.md) và [ATTRIBUTION.md](ATTRIBUTION.md).
